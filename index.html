@@ -16,10 +16,13 @@ h1{margin:0;font-size:clamp(1.05rem,4.4vw,1.9rem);line-height:1.15;white-space:n
 .counter{flex:none;font-weight:700;font-size:.85rem;color:#2a1650;background:linear-gradient(180deg,#ffe08a,#ffb347);border-radius:999px;padding:3px 10px;letter-spacing:.05em}
 main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;padding:2px 1vw}
 .stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;touch-action:pan-y;overflow:hidden}
-.stage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:14px;border:2px solid rgba(255,215,106,.6);box-shadow:0 8px 34px rgba(0,0,0,.6),0 0 36px rgba(255,180,70,.18);transition:opacity .25s ease;user-select:none;-webkit-user-drag:none}
-.stage img.fade{opacity:0}
+.stage img,.stage video{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:14px;border:2px solid rgba(255,215,106,.6);box-shadow:0 8px 34px rgba(0,0,0,.6),0 0 36px rgba(255,180,70,.18);transition:opacity .25s ease;background:#000;user-select:none;-webkit-user-drag:none}
+.stage video{object-fit:contain}
+.stage img.fade,.stage video.fade{opacity:0}
+.stage .hidden{display:none!important}
 .dots{display:flex;gap:7px;margin:6px 0 6px;flex-wrap:wrap;justify-content:center;padding:0 6px}
 .dots button{width:11px;height:11px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.25);cursor:pointer;transition:all .25s}
+.dots button.vid{border-radius:3px;width:13px}
 .dots button.on{background:#ffd76a;transform:scale(1.35);box-shadow:0 0 10px #ffb347}
 .nav{display:flex;gap:10px;width:100%;max-width:760px;padding:0 8px calc(env(safe-area-inset-bottom) + 8px)}
 .nav button{flex:1;font-size:1.2rem;font-weight:700;padding:13px 10px;border-radius:14px;border:0;cursor:pointer;color:#2a1650;background:linear-gradient(180deg,#ffe08a,#ffb347);box-shadow:0 4px 18px rgba(255,170,60,.35);transition:transform .1s}
@@ -31,10 +34,13 @@ main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-ite
 <canvas id="confetti"></canvas>
 <header>
   <h1>🎉 Alles Gute zum 20., Xandi! 🎂</h1>
-  <span class="counter" id="counter">1 / 12</span>
+  <span class="counter" id="counter">1 / 13</span>
 </header>
 <main>
-  <div class="stage" id="stage"><img id="photo" src="images/1.jpg" alt="Foto von Xandi" draggable="false"></div>
+  <div class="stage" id="stage">
+    <img id="photo" src="images/1.jpg" alt="Foto von Xandi" draggable="false">
+    <video id="galleryVideo" class="hidden" controls playsinline webkit-playsinline preload="metadata" src="videos/1.mp4"></video>
+  </div>
   <div class="dots" id="dots"></div>
   <div class="nav">
     <button id="prev" aria-label="Zurück">◀ Zurück</button>
@@ -43,42 +49,68 @@ main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-ite
 </main>
 <script>
 (function(){
-var N=12,i=0;
+var items=[];
+for(var p=1;p<=12;p++){items.push({type:'img',n:p})}
+items.push({type:'video',src:'videos/1.mp4'});
+var N=items.length,i=0;
 var V={6:'?v=2',7:'?v=2',11:'?v=2'};
-var img=document.getElementById('photo'),counter=document.getElementById('counter'),dots=document.getElementById('dots'),stage=document.getElementById('stage');
+var img=document.getElementById('photo'),vid=document.getElementById('galleryVideo'),counter=document.getElementById('counter'),dots=document.getElementById('dots'),stage=document.getElementById('stage');
 function src(n){return 'images/'+n+'.jpg'+(V[n]||'')}
 var ds=[];
-for(var k=0;k<N;k++){(function(k){var b=document.createElement('button');b.setAttribute('aria-label','Foto '+(k+1));b.onclick=function(){go(k)};dots.appendChild(b);ds.push(b)})(k)}
-function fit(){
-  var nw=img.naturalWidth,nh=img.naturalHeight;
+for(var k=0;k<N;k++){(function(k){var b=document.createElement('button');b.setAttribute('aria-label',(items[k].type==='video'?'Video ':'Foto ')+(k+1));if(items[k].type==='video')b.classList.add('vid');b.onclick=function(){go(k)};dots.appendChild(b);ds.push(b)})(k)}
+function fitEl(el,nw,nh){
   if(!nw||!nh)return;
   var sw=stage.clientWidth,sh=stage.clientHeight;
   var s=Math.min(sw/nw,sh/nh);
-  img.style.width=Math.floor(nw*s)+'px';
-  img.style.height=Math.floor(nh*s)+'px';
+  el.style.width=Math.floor(nw*s)+'px';
+  el.style.height=Math.floor(nh*s)+'px';
+}
+function fit(){
+  if(items[i].type==='video')fitEl(vid,vid.videoWidth,vid.videoHeight);
+  else fitEl(img,img.naturalWidth,img.naturalHeight);
 }
 img.addEventListener('load',fit);
+vid.addEventListener('loadedmetadata',fit);
 window.addEventListener('resize',fit);
 if(window.ResizeObserver){new ResizeObserver(fit).observe(stage)}
+function stopVideo(){
+  try{vid.pause()}catch(e){}
+  try{vid.currentTime=0}catch(e){}
+}
 function show(n){
   i=((n%N)+N)%N;
-  img.classList.remove('fade');
-  img.src=src(i+1);
-  if(img.complete)fit();
+  var it=items[i];
+  if(it.type==='video'){
+    img.classList.add('hidden');
+    vid.classList.remove('hidden');
+    vid.classList.remove('fade');
+    if(vid.readyState>=1)fit();
+  }else{
+    stopVideo();
+    vid.classList.add('hidden');
+    img.classList.remove('hidden');
+    img.classList.remove('fade');
+    img.src=src(it.n);
+    if(img.complete)fit();
+    var nx=items[(i+1)%N];
+    if(nx.type==='img'){var pre=new Image();pre.src=src(nx.n)}
+  }
   counter.textContent=(i+1)+' / '+N;
-  for(var j=0;j<N;j++){ds[j].className=j===i?'on':''}
-  var nx=new Image();nx.src=src(((i+1)%N)+1);
+  for(var j=0;j<N;j++){ds[j].classList.toggle('on',j===i)}
 }
 function go(n){
   n=((n%N)+N)%N;
   if(n===i)return;
-  img.classList.add('fade');
+  var cur=items[i].type==='video'?vid:img;
+  cur.classList.add('fade');
   setTimeout(function(){show(n);},200);
 }
 function next(){go(i+1)}function prev(){go(i-1)}
 document.getElementById('next').onclick=next;
 document.getElementById('prev').onclick=prev;
-document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev()});
+document.addEventListener('keydown',function(e){
+  if(e.target===vid&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))return;
+  if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev()});
 var sx=null,sy=null;
 stage.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 stage.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev()}},{passive:true});
