@@ -20,8 +20,8 @@ main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-ite
 .stage video{object-fit:contain}
 .stage img.fade,.stage video.fade{opacity:0}
 .stage .hidden{display:none!important}
-.dots{display:flex;gap:7px;margin:6px 0 6px;flex-wrap:wrap;justify-content:center;padding:0 6px}
-.dots button{width:11px;height:11px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.25);cursor:pointer;transition:all .25s}
+.dots{display:flex;gap:6px;margin:6px 0 6px;flex-wrap:wrap;justify-content:center;padding:0 6px}
+.dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.25);cursor:pointer;transition:all .25s}
 .dots button.vid{border-radius:3px;width:13px}
 .dots button.on{background:#ffd76a;transform:scale(1.35);box-shadow:0 0 10px #ffb347}
 .nav{display:flex;gap:10px;width:100%;max-width:760px;padding:0 8px calc(env(safe-area-inset-bottom) + 8px)}
@@ -34,7 +34,7 @@ main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-ite
 <canvas id="confetti"></canvas>
 <header>
   <h1>🎉 Alles Gute zum 20., Xandi! 🎂</h1>
-  <span class="counter" id="counter">1 / 13</span>
+  <span class="counter" id="counter">1 / 18</span>
 </header>
 <main>
   <div class="stage" id="stage">
@@ -51,7 +51,7 @@ main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-ite
 (function(){
 var items=[];
 for(var p=1;p<=12;p++){items.push({type:'img',n:p})}
-items.push({type:'video',src:'videos/1.mp4'});
+for(var v=1;v<=6;v++){items.push({type:'video',src:'videos/'+v+'.mp4'})}
 var N=items.length,i=0;
 var V={6:'?v=2',7:'?v=2',11:'?v=2'};
 var img=document.getElementById('photo'),vid=document.getElementById('galleryVideo'),counter=document.getElementById('counter'),dots=document.getElementById('dots'),stage=document.getElementById('stage');
@@ -84,6 +84,12 @@ function show(n){
     img.classList.add('hidden');
     vid.classList.remove('hidden');
     vid.classList.remove('fade');
+    if(vid.getAttribute('src')!==it.src){
+      stopVideo();
+      vid.style.width='';vid.style.height='';
+      vid.setAttribute('src',it.src);
+      vid.load();
+    }
     if(vid.readyState>=1)fit();
   }else{
     stopVideo();
