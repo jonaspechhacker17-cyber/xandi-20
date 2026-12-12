@@ -29,6 +29,8 @@ main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-ite
 .nav{display:flex;gap:10px;width:100%;max-width:760px;padding:0 8px calc(env(safe-area-inset-bottom) + 8px)}
 .nav button{flex:1;font-size:1.2rem;font-weight:700;padding:13px 10px;border-radius:14px;border:0;cursor:pointer;color:#2a1650;background:linear-gradient(180deg,#ffe08a,#ffb347);box-shadow:0 4px 18px rgba(255,170,60,.35);transition:transform .1s}
 .nav button:active{transform:scale(.96)}
+@media (max-width:430px){header{gap:6px;padding-left:4px;padding-right:4px}h1{font-size:clamp(.82rem,4.1vw,1.05rem)}.counter,.visits{font-size:.74rem;padding:2px 7px}}
+@media (max-width:345px){header{gap:4px}h1{font-size:.8rem}.counter,.visits{font-size:.7rem;padding:2px 5px}}
 @media (max-height:520px){.nav button{padding:8px;font-size:1rem}.dots{margin:3px 0}}
 </style>
 </head>
